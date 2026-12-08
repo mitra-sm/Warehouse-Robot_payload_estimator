@@ -1,14 +1,14 @@
 """
-Phase 1 -- calibration & parameter estimation (pure numpy).
+Phase 1 -- calibration & parameter estimation
 
 Two unknowns are identified:
 
-1. Range-beacon noise standard deviation sigma_d  (Section 3.4.1 b)
-   * Estimator S1: sample standard deviation (MLE, efficient)
-   * Estimator S2: MAD-based robust estimator (less efficient, outlier-proof)
-   Both compared against the CRLB   var(sigma_hat) >= sigma^2 / (2N).
+1. Range-beacon noise standard deviation sigma_d  
+   * Estimator S1: sample standard deviation (MLE)
+   * Estimator S2: MAD (Posterior Median) based robust estimator (less efficient, outlier-proof)
+   Both compared against the CRLB   var(sigma_hat) >= sigma^2 / (2N)
 
-2. Payload mass m  (Section 3.5)
+2. Payload mass m  
    Longitudinal rigid-body model with no-slip rolling:
 
         sum_i tau_i / r_w  =  (M_known + m) * a  +  c * v  +  f0
@@ -113,11 +113,10 @@ class ImuBiasResult:
 
 def estimate_imu_bias(gyro_z, acc_x, quats=None) -> ImuBiasResult:
     """
-    Robot at rest: the gyro must read 0 and the accelerometer only gravity.
-    Bias = sample mean of (reading - expected); its standard error is
-    s/sqrt(N), which is also the CRLB for a Gaussian mean.
-    quats: optional (N, 4) array of IMU orientations [x, y, z, w], used to
-    remove the gravity leak (g sin(pitch)) from acc_x.
+    Robot at rest: the gyro  reads 0 and the accelerometer only based on gravity
+    Bias = sample mean of (reading - expected), its standard error is
+    s/sqrt(N), which is also the CRLB for a Gaussian mean
+    
     """
     gz = np.asarray(gyro_z, float)
     ax = np.asarray(acc_x, float)
@@ -143,9 +142,9 @@ def estimate_range_bias(mean_ranges, n_per_beacon, sigma_d, beacons=None,
                         z_base: float = 0.0, x0=None, iters: int = 10) -> RangeBiasResult:
     """
     With the robot at rest, average each beacon's readings and fit
-        rbar_i = || p - p_bi || + b ,   i = 1..4
+        rbar_i = || p - p_bi || + b ,   i = 1 to 4
     for p = (x, y) and a common additive bias b (4 equations, 3 unknowns) by
-    weighted Gauss-Newton, var(rbar_i) = sigma_d^2 / n_i.
+    weighted Gauss-Newton, var(rbar_i) = sigma_d^2 / n_i
     """
     from .models import BEACONS
     B = BEACONS if beacons is None else np.asarray(beacons, float)
@@ -188,7 +187,7 @@ class MassResult:
 
 
 def _regress(Phi, y, sigma_noise, M_known):
-    """Weighted OLS theta = (Phi^T Phi)^-1 Phi^T y and delta-method mass."""
+    """Weighted OLS theta = (Phi^T Phi)^-1 Phi^T y and delta-method mass"""
     Phi = np.asarray(Phi, float)
     y = np.asarray(y, float)
     n, p = Phi.shape
@@ -218,9 +217,9 @@ def _regress(Phi, y, sigma_noise, M_known):
 def estimate_mass_ols_imu(F, a_imu, v, sigma_a: float = SIGMA_ACC,
                           M_known: Optional[float] = None) -> MassResult:
     """
-    Estimator M1.  F : net wheel force [N] (from commanded torques),
+    Estimator M1  F : net wheel force [N] (from commanded torques),
     a_imu : body-x acceleration from the IMU, v : forward speed (from the EKF
-    or encoders).  All arrays sampled at the same instants.
+    or encoders)  All arrays sampled at the same instants.
     """
     M_known = known_effective_mass() if M_known is None else M_known
     F, v = np.asarray(F, float), np.asarray(v, float)
@@ -231,17 +230,17 @@ def estimate_mass_ols_imu(F, a_imu, v, sigma_a: float = SIGMA_ACC,
 def estimate_mass_gls_encoder(F, v_enc, dt, sigma_v: float = 0.02,
                               M_known: Optional[float] = None, valid=None) -> MassResult:
     """
-    Estimator M3.  Uses wheel-encoder forward speed only:
+    [Poor performance] Estimator M3 (only for comparison)  Uses wheel-encoder forward speed only:
         (v_{k+1} - v_k)/dt = theta1 F_k + theta2 v_k + theta3 s(v_k) + e_k
     The finite-difference noise e_k is *correlated* (MA(1)):
         C = (sigma_v^2/dt^2) * tridiag(-1, 2, -1)
     so generalised least squares  theta = (H'C^-1 H)^-1 H'C^-1 y  is used, and
-    the CRLB is (H'C^-1 H)^-1 (exact for Gaussian noise with known C).
+    the CRLB is (H'C^-1 H)^-1 (exact for Gaussian noise with known C)
 
     valid : optional boolean mask of usable samples (no wheel slip, no IMU
     jolt). Only differences between two *consecutive* valid samples are used,
     so a dropped stretch does not create a spurious jump (differencing the
-    compacted array across a slip gap read -28 kg).
+    compacted array across a slip gap read -28 kg)
     """
     M_known = known_effective_mass() if M_known is None else M_known
     v_enc = np.asarray(v_enc, float)
@@ -280,8 +279,8 @@ def estimate_mass_gls_encoder(F, v_enc, dt, sigma_v: float = 0.02,
 def align_force_to_samples(t, t_src, F_src, guard: float = 0.05,
                            jump: float = 2.0):
     """
-    Time-align a force signal to the IMU sample instants and flag samples
-    that are too close to a force step to be trusted.
+    Time aligned a force signal to the IMU sample instants and flag samples
+    that are too close to a force step to be trusted
 
     t      : IMU sample stamps [s]
     t_src  : stamps of the force source (e.g. /joint_states) [s]
@@ -318,9 +317,8 @@ estimate_mass_ols_encoder = estimate_mass_gls_encoder
 
 class RecursiveMassEstimator:
     """
-    Estimator M2 -- recursive least squares (equivalently a Kalman filter on
-    a constant parameter vector) on the IMU-acceleration regression.
-    Call update(F, v, a) at every IMU sample; read .m_hat, .var_m anytime.
+    Estimator -- recursive least squares(RLS) on the IMU-acceleration regression
+    Call and  update(F, v, a) at every IMU sample; read .m_hat, .var_m anytime
     """
 
     def __init__(self, M_known: Optional[float] = None, m_prior: float = 5.0,
@@ -416,7 +414,7 @@ def bayes_mass_uniform(ml: MassResult, M_known: float, prior=M_PRIOR,
     L is unimodal in m (theta1 is monotone in m), so
         MAP  = clip(m_ML, m_min, m_max)       -- exact
         MMSE = E[m | data]                    -- numerically, on a grid
-    The prior only matters when the likelihood reaches the bounds.
+    The prior only matters when the likelihood reaches the bounds
     """
     lo, hi = prior
     th1 = float(ml.theta[0])
