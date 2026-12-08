@@ -7,7 +7,7 @@ Launch the simulation here (run the Gazebo world separately):
 Arguments
   true_mass   : known payload mass for the benchmark (test launch only)
   bonus       : also start the kinematics identification node (default true)
-  output_dir  : where benchmark CSV / JSON / PNG go
+  output_dir  : where benchmark CSV / JSON / PNG saves
 """
 import os
 from ament_index_python.packages import get_package_share_directory
