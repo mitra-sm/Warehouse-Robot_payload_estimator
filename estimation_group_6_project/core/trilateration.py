@@ -1,7 +1,7 @@
 """
-Closed-form / least-squares position fix from the four corner beacons.
-Used to initialise the EKF and as a sensor-only velocity reference for the
-bonus kinematic identification.
+Least-squares position fix from the four corner beacons
+Used to initialise the EKF and as a sensors only velocity reference for the
+bonus kinematic identification
 """
 import numpy as np
 from .models import BEACONS
@@ -9,7 +9,7 @@ from .models import BEACONS
 
 def trilaterate(ranges, beacons=BEACONS, z_base: float = 0.0):
     """
-    ranges : iterable of 4 range readings (NaN allowed -> beacon skipped).
+    ranges : iterable of 4 range readings 
     Linearised least squares: subtracting the first beacon's equation from
     the others removes the quadratic terms.
 
