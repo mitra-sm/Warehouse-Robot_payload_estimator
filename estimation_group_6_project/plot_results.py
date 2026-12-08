@@ -7,9 +7,9 @@ Figures of one benchmark run, drawn from the files the benchmark node writes:
 
 Reads trajectory.csv (estimate vs ground truth, plus the filter covariance
 P00..P44 when logged), mass_rls.csv and metrics.json; writes trajectory.png,
-states.png, errors.png (with the EKF's +-3 sigma) and mass_estimate.png.
+states.png, errors.png  and mass_estimate.png.
 The benchmark node runs this in a separate process so that drawing never
-blocks its data collection.
+blocks its data collection
 """
 import csv
 import json
