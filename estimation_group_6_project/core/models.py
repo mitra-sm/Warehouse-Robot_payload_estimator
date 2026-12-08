@@ -1,13 +1,12 @@
 """
-Physical constants and models for Scenario 3 (ELL7102 group project).
+Physical constants and models 
 
-Everything here is pure numpy so that the estimators can be unit-tested
-and simulated without ROS.
+
 """
 import numpy as np
 
 # ---------------------------------------------------------------------------
-# A-priori ground truth (Section 3.3 of the problem statement)
+# Apriori ground truth (Section 3.3 of the problem statement)
 # ---------------------------------------------------------------------------
 R_W = 0.1651          # wheel radius [m]
 W_W = 0.1143          # wheel width  [m]
