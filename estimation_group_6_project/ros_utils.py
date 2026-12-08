@@ -6,8 +6,8 @@ import rclpy
 from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 
-# Gazebo sensor plugins usually publish best-effort; a best-effort subscriber
-# is compatible with both reliable and best-effort publishers.
+# Gazebo sensor plugins usually publishes best effort
+#  
 SENSOR_QOS = QoSProfile(depth=50, reliability=ReliabilityPolicy.BEST_EFFORT,
                         history=HistoryPolicy.KEEP_LAST)
 RELIABLE_QOS = QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE,
