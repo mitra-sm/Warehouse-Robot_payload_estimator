@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Phase 3 node -- mission state machine + effort controller.
+Controller node -- mission state machine + effort controller
 
     WAIT_STATE -> STATIC -> DYNAMIC -> DECIDE -> NAVIGATE -> DONE
 
@@ -11,7 +11,7 @@ Phase 3 node -- mission state machine + effort controller.
                      feed-forward inner loop on the *estimated* v, omega
 * DONE             : zero torque, hold
 
-Feedback uses only /estimation/* topics -- never /true_pos_and_vel.
+Feedback uses only /estimation/* 
 """
 import signal
 import json
