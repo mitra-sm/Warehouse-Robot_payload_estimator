@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-Phase 2 node -- EKF fusing the 4 UWB ranges with the IMU (and optionally the
-wheel encoders and the IMU quaternion yaw).
+EKF node -- EKF fusing the 4 UWB ranges with the IMU (and optionally the
+wheel encoders and the IMU quaternion yaw)
 
 The IMU of the simulation reports its orientation relative to the pose it had
 when the simulation started: its yaw is psi = theta - delta with delta the
-spawn yaw. delta is a state of the filter (see core/ekf.py). It becomes
+spawn yaw. delta is a state of the filter (core/ekf.py). It becomes
 observable through the "course over ground" update: each second, while the
 robot drives straight, the direction of the displacement between two beacon
 fixes (trilateration, averaged over 0.3 s at both ends) is a measurement of
 the world heading theta. The IMU yaw then only has to supply the drift-free
-*relative* heading.
+*relative* heading
 
-Publishes /estimation/state (nav_msgs/Odometry, pose = x,y,yaw; twist = v,
+Saves /estimation/state (nav_msgs/Odometry, pose = x,y,yaw; twist = v,
 omega in the body frame; covariance filled) and /estimation/state_vector
-([x y theta v omega] + the flattened 5x5 covariance of those states).
-Ground truth is never subscribed to here.
+([x y theta v omega] + the flattened 5x5 covariance of those states)
+
 """
 import signal
 import json
