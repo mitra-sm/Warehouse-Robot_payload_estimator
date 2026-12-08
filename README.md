@@ -1,6 +1,6 @@
 # Warehouse Robot: Payload-Mass Estimation, EKF Localisation and Control
 
-**ELL7102 · Scenario 3 · Group 6**
+**ELL7102 course (IITD) | Group 6 : Shayak , Shrikar , Manish , Subhabrata **
 
 A ROS 2 package for a four-wheel skid-steer warehouse robot in Gazebo Fortress. The robot does three things on its own:
 
@@ -8,7 +8,7 @@ A ROS 2 package for a four-wheel skid-steer warehouse robot in Gazebo Fortress. 
 2. **Localises itself** with an Extended Kalman Filter that fuses four UWB range beacons with the IMU and wheel encoders.
 3. **Delivers the payload** to the **red** unloading zone if it is heavy (> 5 kg) or the **green** zone if it is light, steering only on its *estimated* state.
 
-Ground truth (`/true_pos_and_vel`) is used only by the benchmark node for evaluation. No estimator or controller subscribes to it.
+
 
 ---
 
@@ -16,7 +16,7 @@ Ground truth (`/true_pos_and_vel`) is used only by the benchmark node for evalua
 
 | Part | Node | What it does |
 |---|---|---|
-| Phase 1: calibration and mass identification | `parameter_estimator` | Beacon noise σ_d (MLE and robust MAD, compared with the CRLB), range and IMU biases, and payload mass from a linear-in-parameters regression with viscous and Coulomb friction. Five estimators: `ols_imu`, `rls_imu` (online), `gls_enc`, `map_imu`, `mmse_imu`. |
+| Phase 1: calibration and mass identification | `parameter_estimator` | Beacon noise σ_d (MLE and robust MAD, compared with the CRLB), range and IMU biases, and payload mass from a linear-in-parameters regression with viscous and Coulomb friction. Five estimators: `ols_imu`, `rls_imu` , `map_imu`, `mmse_imu`. |
 | Phase 2: localisation | `ekf_node` | EKF on `[x, y, θ, v, ω, δ]` with beacon ranges, gyro, encoders, IMU yaw and a "course over ground" heading update. δ is the unknown IMU yaw offset (the simulated IMU reports yaw relative to the spawn pose). |
 | Phase 3: mission control | `controller` | State machine `WAIT → STATIC → DYNAMIC → DECIDE → NAVIGATE → DONE`, a go-to-goal law and a PI wheel-torque loop with mass feed-forward. |
 | Bonus: kinematics identification | `kinematics_id` | Fits the empirical forward-kinematics matrix `[v, ω]ᵀ = J [ω_L, ω_R]ᵀ` from sensor data only. |
@@ -42,10 +42,10 @@ Ground truth (`/true_pos_and_vel`) is used only by the benchmark node for evalua
 ```bash
 mkdir -p ~/ros2_ws/src
 cd ~/ros2_ws/src
-git clone https://github.com/<your-github-username>/<repo-name>.git estimation_group_6_project
+git clone https://github.com/mitra-sm/Warehouse-Robot_payload_estimator.git estimation_group_6_project
 ```
 
-The folder name inside `src/` does not matter. colcon finds the package by the name in `package.xml`, which is `estimation_group_6_project`.
+
 
 ### 2. Install dependencies
 
@@ -200,19 +200,6 @@ estimation_group_6_project/
 └── estimation_group_6_project/ # Python nodes
     └── core/                   # ROS-independent estimation and control (pure numpy)
 ```
-
----
-
-## Troubleshooting
-
-- **The robot barely moves, or the estimator ends in `rls_fallback`.** A previous run is still alive and fighting the new one over the wheel commands. Find and stop it, then relaunch:
-  ```bash
-  pgrep -af estimation_group_6_project
-  pkill -f estimation_group_6_project
-  ```
-- **"Package 'estimation_group_6_project' not found", or the robot appears without meshes.** The terminal has not sourced the workspace. Run `source ~/ros2_ws/install/setup.bash`.
-- **The mass estimate is off by about 10.5 kg.** Flip `tare_includes_wheels` in `config/params.yaml`.
-- **The Gazebo window is black or very slow under WSL.** Try `export LIBGL_ALWAYS_SOFTWARE=1` before launching, or run the simulation with `headless:=true`.
 
 ---
 
