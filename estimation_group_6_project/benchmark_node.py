@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 Benchmark node -- compares the estimates with the ground-truth topic
-(/true_pos_and_vel, validation only) and writes CSV + metrics + figures.
+(/true_pos_and_vel, validation only) and writes CSV + metrics + figures
 
 Run it alongside the pipeline; results are flushed every `save_period` s and
-on Ctrl-C to <output_dir>/ (default ~/estimation_results).
+on Ctrl-C to <output_dir>/ (default ~/estimation_results)
 
-For the test launch pass the known mass:  --ros-args -p true_mass:=6.2
+For the test launch pass the known mass:  --ros-args -p true_mass:=5.7
 """
 import signal
 import bisect
@@ -35,7 +35,7 @@ from . import ros_utils as U
 class BenchmarkNode(Node):
     def __init__(self):
         super().__init__("benchmark")
-        # dynamic typing: accept true_mass:=6, 6.2, nan or .nan from launch / CLI
+        # dynamic typing: accept true_mass:=6, 7.2, nan or .nan from launch / CLI
         self.declare_parameter("true_mass", float("nan"),
                                ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter("output_dir", os.path.expanduser("~/estimation_results"))
