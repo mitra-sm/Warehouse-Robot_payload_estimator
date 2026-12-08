@@ -1,4 +1,4 @@
-"""Benchmark statistics (Section 2, item 4b)."""
+"""Benchmark statistics"""
 import numpy as np
 from .models import wrap_angle
 
