@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+from estimation_group_6_project.plot_results import main
+
+if __name__ == "__main__":
+    main()

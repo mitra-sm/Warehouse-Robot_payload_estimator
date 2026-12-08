@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="PayloadPanel/">
+    <file>PayloadPanel.qml</file>
+  </qresource>
+</RCC>

@@ -1,0 +1,116 @@
+# Shared parameters for the Scenario-3 pipeline.
+# Sensor-noise values come from Section 3.4 of the problem statement. The EKF
+# process noise was tuned for consistency (NEES ~ dof) by replaying a recorded
+# Gazebo mission offline against ground truth (validation only).
+
+/**:
+  ros__parameters:
+    use_sim_time: true
+    # Without a /clock publisher the nodes fall back to the system clock
+    # automatically (see ros_utils.ensure_clock).
+    range_msg_type: "std_msgs/Float64"    # what the simulation bridges
+    # Robot base-frame height in the range model: r_w - wheel-joint offset
+    # (0.1651 - 0.0328). The problem statement approximates it as 0; with 0 the
+    # range residual becomes distance dependent and part of the beacons'
+    # constant offset (~ +5 cm, isolated in Phase 1) cannot be separated.
+    z_base: 0.1323
+
+parameter_estimator:
+  ros__parameters:
+    tare_includes_wheels: false   # flip if m_hat is offset by ~10.5 kg in the test launch
+    known_mass_offset: 0.0        # fine calibration offset [kg] found with the test launch
+    # "joint_states" (effort reported by ign_ros2_control) or "command" (our own
+    # torque). In Gazebo "command" biased m_hat by about +1 kg: the command is
+    # not the torque the sim applies.
+    force_source: "joint_states"
+    step_guard: 0.05              # [s] drop IMU samples this close to a force step
+    step_jump: 2.0                # [N] force change counted as a step
+    sigma_acc: 0.02              # IMU noise (acceleration)
+    sigma_enc_rad_s: 0.02          # IMU noise(angular velocity)
+    # batch_estimator (ols_imu | rls_imu | gls_enc | map_imu | mmse_imu) is set with the
+    # launch argument mass_estimator:=... (default rls_imu). It is not fixed here because a
+    # node-specific entry in this file would override the launch argument.
+    bayes_prior: [2.0, 8.0]       # [kg] prior U(2, 8) of the problem statement (map/mmse)
+    # Fit diagnostics: warn when the regression residual exceeds
+    # resid_ratio_warn x sigma_acc (model did not hold: robot obstructed,
+    # pushing a wall, slipping, second pipeline) or m_hat leaves the range.
+    slip_threshold: 0.15          # [m/s] |v_enc - v_hat| above = wheel slip, sample dropped
+    acc_max: 4.0                  # [m/s^2] IMU jolt (wheel lock-up), sample dropped
+    resid_ratio_warn: 3.0
+    mass_prior_min: 0.0
+    mass_prior_max: 12.0
+
+ekf_node:
+  ros__parameters:
+    sigma_acc: 0.02
+    sigma_gyro: 0.005
+    sigma_range_init: 0.10        # replaced by the Phase-1 estimate at run time
+    q_v: 0.005
+    q_w: 0.05
+    q_pos: 1.0e-3               
+    q_th: 1.0e-5
+    use_encoders: true
+    sigma_enc_v: 0.02
+    sigma_enc_w: 0.08
+    use_imu_yaw: true
+    sigma_yaw: 0.05
+    use_learned_kinematics: false
+    gate_sigma: 6.0
+    publish_rate: 50.0
+    # The simulation's IMU reports its yaw relative to the spawn pose, so the
+    # world heading is psi + delta with delta (= spawn yaw) a filter state.
+    # The heading comes from the "course over ground": every course_period seconds,
+    # while the robot drives straight (IMU yaw change < course_max_turn over
+    # the span, |v| > course_min_speed), the direction of the displacement
+    # between the beacon fixes averaged over course_window s at both ends.
+    q_delta: 1.0e-7
+    use_course: true
+    course_period: 1.0
+    course_window: 0.3
+    course_min_dist: 0.25
+    course_max_turn: 0.15
+    course_min_speed: 0.1
+    course_sigma_extra: 0.03
+    acc_max: 4.0                  # [m/s^2] IMU jolts above this are ignored by the prediction
+
+mission_controller:
+  ros__parameters:
+    # MUST match the `joints:` order of wheel_effort_controller in the
+    # robot's ros2_control config  (ros2 param get /wheel_effort_controller joints)
+    wheel_joint_order: ["front_left_wheel_joint", "front_right_wheel_joint",
+                        "rear_left_wheel_joint", "rear_right_wheel_joint"]
+    control_rate: 100.0
+    excitation_amp: 2.0           # N m per wheel during calibration (robot moves ~1-2 m)
+    t_static: 3.0     # (in seconds)
+    t_ramp: 2.0
+    t_hold: 2.0
+    t_brake: 1.2
+    mass_timeout: 5.0
+    k_v: 0.6
+    k_th: 2.0
+    v_max: 0.8
+    w_max: 1.2
+    d_stop: 0.15
+    v_stop: 0.03
+    kp_v: 60.0
+    ki_v: 20.0
+    kp_w: 8.0
+    ki_w: 3.0
+    a_max: 0.8
+    tau_max: 100.0  # max wheel torque limit
+    mass_threshold: 5.0
+
+benchmark:
+  ros__parameters:
+    # true_mass / output_dir are deliberately NOT set here: a node-specific
+    # entry in this file would override the values passed by the launch file
+    # or `-p true_mass:=6.2` (rcl gives node-specific YAML keys precedence).
+    save_period: 12.0
+
+kinematics_id:
+  ros__parameters:
+    fit_period: 3.0
+    window: 1.5            # [s] increment window [ds, dtheta] = J [dphiL, dphiR]
+    window_step: 0.25      # [s] between windows
+    fix_average: 0.15      # [s] beacon fixes averaged around each window end
+    min_wheel_angle: 0.8   # [rad] skip near-standstill windows

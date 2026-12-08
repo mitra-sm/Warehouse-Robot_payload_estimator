@@ -1,0 +1,8 @@
+# colcon (when built in place: cd estimation_group_6_project && colcon build)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc

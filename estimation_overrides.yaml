@@ -1,0 +1,32 @@
+# Overrides applied ON TOP of config/params.yaml when
+# the estimation pipeline is started from warehouse_estimation.launch.py.
+# They describe what this simulation actually provides, so the pipeline
+# adapts to the sim without editing the estimation package.
+
+/**:
+  ros__parameters:
+    use_sim_time: true
+    # RangeBeaconPlugin -> ros_gz_bridge publishes std_msgs/msg/Float64
+    # (see the parameter_bridge arguments in launch/warehouse*.launch.py)
+    range_msg_type: "std_msgs/Float64"
+
+parameter_estimator:
+  ros__parameters:
+    # model.urdf.xacro: base_link mass 46.034 kg does NOT contain the 4 wheels
+    # (each wheel link has its own 2.637 kg inertial)
+    tare_includes_wheels: false
+    # Use the wheel effort that ign_ros2_control reports on /joint_states, not
+    # our own command. The command is not what Gazebo applies (controller
+    # update delay + joint damping/friction). In Gazebo with known masses it
+    # biased m_hat by about +1.0 kg (3.0 -> 3.96, 7.5 -> 8.50); the
+    # reported effort gives 2.94 / 7.44 kg on the same data.
+    force_source: "joint_states"
+
+mission_controller:
+  ros__parameters:
+    # Must match models/mobile_robot/config/wheel_effort_controller.yaml `joints:`
+    wheel_joint_order: ["front_left_wheel_joint", "front_right_wheel_joint",
+                        "rear_left_wheel_joint", "rear_right_wheel_joint"]
+    # URDF effort limit of every wheel joint
+    tau_max: 100.0
+    tare_includes_wheels: false
