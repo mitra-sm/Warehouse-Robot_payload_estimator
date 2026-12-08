@@ -1,8 +1,8 @@
 """
-Warehouse simulation + estimation pipeline in one launch.
+Warehouse simulation + estimation in one launch
 
   # test run with a known payload (benchmark gets the true mass)
-  ros2 launch estimation_group_6_project warehouse_estimation.launch.py mass:=6.2
+  ros2 launch estimation_group_6_project warehouse_estimation.launch.py mass:=4.5
 
   # evaluation run with a random payload Uniform(2, 8) kg
   ros2 launch estimation_group_6_project warehouse_estimation.launch.py mode:=eval
@@ -20,7 +20,7 @@ Arguments
 Parameters are loaded from config/params.yaml and then overridden by
 config/estimation_overrides.yaml,
 which records what this simulation actually publishes (beacon message type,
-wheel joint order, tare mass convention).
+wheel joint order, tare mass convention)
 """
 import os
 import tempfile
